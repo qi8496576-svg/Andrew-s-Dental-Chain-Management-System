@@ -4,13 +4,15 @@ import { ApiFailure } from '../../services/http'
 
 Page({
   ...routes,
-  data: { busy: false, authenticated: false, bindingText: '', error: '' },
+  onLoad(options:Record<string,string|undefined>){this.setData({returnToBooking:options.return_to==='booking'})},
+  data: { returnToBooking:false,busy: false, authenticated: false, bindingText: '', error: '' },
   async onShow() {
     if (this.data.busy) return
     this.setData({ busy: true, error: '' })
     try {
       const identity = await patientSession().me()
       this.setData({ authenticated: true, bindingText: identity.binding ? '本人就诊资料已关联' : '尚未填写就诊资料，首次登记后即可预约。' })
+      if(this.data.returnToBooking)wx.switchTab({url:'/pages/appointment-booking/index'})
     } catch (error) {
       this.setData({ authenticated: false, bindingText: '', error: error instanceof ApiFailure && error.status === 401 ? '' : '暂未取得登录状态，请检查连接后重试。' })
     } finally { this.setData({ busy: false }) }
@@ -21,6 +23,7 @@ Page({
     try {
       const identity = await patientSession().login()
       this.setData({ authenticated: true, bindingText: identity.binding ? '本人就诊资料已关联' : '尚未填写就诊资料，首次登记后即可预约。' })
+      if(this.data.returnToBooking)wx.switchTab({url:'/pages/appointment-booking/index'})
     } catch (error) {
       const messages: Record<string, string> = {
         AUTH_ATTEMPT_LIMITED: '登录尝试暂受限制，请稍后重试。',

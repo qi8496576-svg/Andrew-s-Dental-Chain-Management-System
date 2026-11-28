@@ -4,6 +4,7 @@ import {patientSession} from '../../services/session'
 import {ApiFailure,prepareCommand,UnknownOutcomeError,type PreparedCommand} from '../../services/http'
 import {bookingPayload} from './payload'
 import {commonVisits,intentTreatments,type VisitIntent} from './visit-intents'
+import {bookingNotice,bookingWindowEnd} from './booking-notice'
 type Patient=components['schemas']['PatientView'];type Allergy=components['schemas']['AllergyView'];type Candidate=components['schemas']['Candidate'];type Catalog=components['schemas']['CatalogItem'] & {selected?:boolean}
 let pending:PreparedCommand|undefined,owner='',ownerPatient='';let generation=0
 type ResumeChoice={subject:string;patient:string;clinic:string;date:string;treatments:string[];intent:VisitIntent;slot:string}
@@ -12,14 +13,20 @@ const today=beijingDate()
 function slotTime(slot:Candidate){const begin=new Date(Date.parse(slot.starts_at)+8*3600000).toISOString(),end=new Date(Date.parse(slot.ends_at)+8*3600000).toISOString();return begin.slice(0,10)+' '+begin.slice(11,16)+'–'+end.slice(11,16)+' 北京时间'}
 Page({
   ...routes,
-  data:{authenticated:false,resultDate:'',resultClinic:'',expanded:false,visitIntent:'CHECKUP' as VisitIntent,commonVisits:commonVisits([]),serviceSummary:'',today,searched:false,doctorId:'',doctors:[] as {id:string;name:string;title:string;specialty:string;introduction:string}[],busy:false,error:'',notice:'',unknown:false,clinics:[] as Catalog[],treatments:[] as Catalog[],clinicIndex:0,treatmentIds:[] as string[],date:today,slots:[] as (Candidate & {time:string;key:string;fee:string})[],selected:-1,patient:null as Patient|null,allergies:[] as Allergy[],confirmed:false,next:null as string|null},
-  onShow(){const value=beijingDate();if(value!==this.data.today&&!pending)this.invalidate({today:value,date:this.data.date<=this.data.today?value:this.data.date});this.load()},onHide(){generation++;this.setData({authenticated:false,patient:null,allergies:[],slots:[],selected:-1,confirmed:false,next:null,searched:false,doctorId:'',doctors:[],busy:false})},onUnload(){generation++;this.setData({authenticated:false,patient:null,allergies:[],slots:[],selected:-1,busy:false})},
+  data:{noticeOpen:false,noticeAccepted:false,loginPrompted:false,bookingNotice,windowEnd:bookingWindowEnd(today),authenticated:false,resultDate:'',resultClinic:'',expanded:false,visitIntent:'CHECKUP' as VisitIntent,commonVisits:commonVisits([]),serviceSummary:'',today,searched:false,doctorId:'',doctors:[] as {id:string;name:string;title:string;specialty:string;introduction:string}[],busy:false,error:'',notice:'',unknown:false,clinics:[] as Catalog[],treatments:[] as Catalog[],clinicIndex:0,treatmentIds:[] as string[],date:today,slots:[] as (Candidate & {time:string;key:string;fee:string})[],selected:-1,patient:null as Patient|null,allergies:[] as Allergy[],confirmed:false,next:null as string|null},
+  onShow(){this.setData({noticeOpen:false});const value=beijingDate();if(value!==this.data.today&&!pending)this.invalidate({today:value,windowEnd:bookingWindowEnd(value),date:this.data.date<=this.data.today||this.data.date>bookingWindowEnd(value)?value:this.data.date});this.load()},onHide(){generation++;this.setData({authenticated:false,patient:null,allergies:[],slots:[],selected:-1,confirmed:false,next:null,searched:false,doctorId:'',doctors:[],busy:false})},onUnload(){generation++;this.setData({authenticated:false,patient:null,allergies:[],slots:[],selected:-1,busy:false})},
+  login(){wx.navigateTo({url:'/pages/authentication/index?return_to=booking'})},
+  showBookingNotice(){if(!this.data.authenticated){this.login();return}this.setData({noticeOpen:true})},
+  acceptBookingNotice(){this.setData({noticeOpen:false,noticeAccepted:true})},
+  declineBookingNotice(){this.setData({noticeOpen:false});wx.switchTab({url:'/pages/index/index'})},
+  stopNoticeTap(){},
   async load(){
     const current=++generation;let restore:ResumeChoice|undefined
     this.setData({busy:true,error:'',unknown:!!pending})
     try{
       const session=patientSession(),identity=await session.me()
-      if(identity.subject_id!==owner || ownerPatient!==(identity.binding?.patient_id??'')){pending=undefined;owner=identity.subject_id;ownerPatient=identity.binding?.patient_id??'';this.setData({unknown:false})}
+      if(identity.subject_id!==owner || ownerPatient!==(identity.binding?.patient_id??'')){if(identity.subject_id!==owner)this.setData({noticeAccepted:false});pending=undefined;owner=identity.subject_id;ownerPatient=identity.binding?.patient_id??'';this.setData({unknown:false})}
+      if(current===generation)this.setData({authenticated:true,noticeOpen:!this.data.noticeAccepted,loginPrompted:false});
       const choice=resumeChoice;resumeChoice=undefined
       if(choice?.subject===identity.subject_id&&(!choice.patient||choice.patient===ownerPatient)&&choice.date>=beijingDate())restore=choice
       const profile=identity.binding?await session.patientProfile():null
@@ -35,7 +42,7 @@ Page({
       if(intent!=='OTHER')selected=intentTreatments(treatments,intent)
       if(!selected.length&&intent!=='OTHER')intent='OTHER'
       if(current===generation)this.setData({authenticated:true,patient:profile?.patient??null,allergies:profile?.allergies.items.filter(a=>!a.is_retracted)??[],clinics:clinics.items,clinicIndex:selectedClinic>=0&&selectedClinic<clinics.items.length?selectedClinic:0,treatments:treatments.map(t=>({...t,selected:selected.includes(t.id)})),treatmentIds:selected,visitIntent:intent,commonVisits:commonVisits(treatments),serviceSummary:treatments.filter(t=>selected.includes(t.id)).map(t=>t.label).join('、'),expanded:intent==='OTHER',...(restore?{date:restore.date}:{})})
-    }catch(error){restore=undefined;if(current===generation)this.setData({patient:null,allergies:[],error:error instanceof ApiFailure?(error.status===401?'请先微信登录，再预约就诊。':error.code==='PATIENT_BINDING_REQUIRED'?'尚未填写本人就诊资料，请先登记或关联已有档案。':'暂未取得预约资料，请刷新或联系诊所。'):'无法读取本人资料，请稍后重试。'})}
+    }catch(error){restore=undefined;if(current===generation&&error instanceof ApiFailure&&error.status===401){const prompt=!this.data.loginPrompted;this.setData({authenticated:false,noticeOpen:false,loginPrompted:true});if(prompt)this.login()}if(current===generation)this.setData({patient:null,allergies:[],error:error instanceof ApiFailure?(error.status===401?'请先微信登录，再预约就诊。':error.code==='PATIENT_BINDING_REQUIRED'?'尚未填写本人就诊资料，请先登记或关联已有档案。':'暂未取得预约资料，请刷新或联系诊所。'):'无法读取本人资料，请稍后重试。'})}
     finally{if(current===generation)this.setData({busy:false})}
     if(restore&&current===generation){
       const revision=generation+1;await this.find()

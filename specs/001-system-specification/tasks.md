@@ -163,13 +163,13 @@ T008只准备测试→T009迁移入口→T010及T011建表/映射准备→T012�
 
 - [X] T058 **预约费用数据迁移与契约**。`backend/src/main/resources/db/migration/V201__patient_booking_and_demo_billing.sql`；`docs/diagrams/database/schema.json`；`specs/001-system-specification/contracts/openapi.json`。依赖：T057。验收：AC-G04, AC-PB-02。
 
-- [X] T059 **精简资料与患者预约体验**。`apps/patient-miniprogram/miniprogram/pages/patient-bindings/index.ts`；`apps/patient-miniprogram/miniprogram/pages/appointment-booking/index.ts`。依赖：T058。验收：AC-PB-01。
+- [X] T059 **精简资料与患者预约体验**。预约页显示可重看的牙科预约须知及北京时间滚动七天日期范围。`apps/patient-miniprogram/miniprogram/pages/patient-bindings/index.ts`；`apps/patient-miniprogram/miniprogram/pages/appointment-booking/index.ts`。依赖：T058。验收：AC-PB-01。
 
 - [X] T060 **号源保留及演示费用后端**。`backend/src/main/java/com/adc/application/PatientBillingService.java`；`backend/src/main/java/com/adc/infrastructure/PatientBillingStore.java`；`backend/src/main/java/com/adc/interfaces/PatientBillingController.java`。依赖：T058。验收：AC-PB-02, AC-PB-03。
 
 - [X] T061 **双端费用及医生资料页面**。`apps/admin/src/views/patient-bills/index.vue`；`apps/admin/src/views/organization-resources/DoctorFeePolicy.vue`；`apps/patient-miniprogram/miniprogram/pages/patient-bills/index.ts`。依赖：T059, T060。验收：AC-PB-01, AC-PB-03。
 
-- [X] T062 **预约缴费云端与微信联调**。`docs/verification/patient-billing-20261125/README.md`；`tools/deployment/configure-billing-demo.mjs`。依赖：T061。验收：AC-PB-01, AC-PB-02, AC-PB-03。
+- [X] T062 **预约缴费云端与微信联调**。两家虚构门店采用每位医生周休两天的真实轮班，每30分钟维护未来七天；保留已有预约和人工班次。`docs/verification/patient-billing-20261125/README.md`；`tools/deployment/configure-billing-demo.mjs`。依赖：T061。验收：AC-PB-01, AC-PB-02, AC-PB-03。
 
 - [X] T063 **当前需求文档与Spec一致性**。`安德鲁牙科连锁管理系统需求分析与设计.docx`；`specs/001-system-specification/spec.md`；`tools/diagrams/verify.py`。依赖：T058, T064。验收：AC-G04, AC-G08, AC-PB-01, AC-PB-02, AC-PB-03。
 

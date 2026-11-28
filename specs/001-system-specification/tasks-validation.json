@@ -16,25 +16,25 @@
   "business_fields": 209,
   "business_foreign_keys": 44,
   "word_copy_identical": true,
-  "word_sha256": "42b8ef936732dd24ce757bc97e747549c53ffbdaf383fbe7b9b0965d511d003a",
+  "word_sha256": "bdd5fb0e440e01550516cc501b1930a8adaa4fbe253e7cf935533954ee673a55",
   "word_rendered_pages": 62,
   "contract_validation": "91操作、99组件验证；12项契约测试通过；已批准摘要链校验通过",
   "fingerprints": [
     {
       "path": "specs/001-system-specification/spec.md",
-      "sha256": "2605421db48fa418ba936103e0eafd6dd3c971796035cd0f821523d00efdc4d0"
+      "sha256": "ce0b22e06fc2154b8bfab9718816713158907463fa57e0e861b6678279a49350"
     },
     {
       "path": "specs/001-system-specification/plan.md",
-      "sha256": "d4368a9bd8eb8f1187a30b67086936b7188204dcacf826ee153758da24424a8e"
+      "sha256": "a2622891ecff2b6ddc414308edf20ee2012b60c676e710c63a9f5b96b7b87e0c"
     },
     {
       "path": "specs/001-system-specification/tasks.md",
-      "sha256": "d6994bf035d491a108af8ec4fe926cbae79108f308fef04a7f4400f223f4b363"
+      "sha256": "848f810947b729256a5a1fa6313c48e05fbf903491d5b1a3836ffbe4788b953c"
     },
     {
       "path": "specs/001-system-specification/tasks-catalog.json",
-      "sha256": "ac154849aabbda541aa1e6e2856b40251a87c343f917399dd0efb91bc52d871f"
+      "sha256": "138fd3b8f3125c829612af9b372f153534a87c1ec082ed860fb912f1fb2d1799"
     },
     {
       "path": "specs/001-system-specification/task-traceability.md",

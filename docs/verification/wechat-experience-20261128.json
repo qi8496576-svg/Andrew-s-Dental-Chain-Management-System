@@ -1,18 +1,32 @@
 {
-  "checked_at": "2026-11-28T07:45:36.385475Z",
-  "version": "1.0.20261128",
+  "checked_at": "2026-11-28T14:07:17.885Z",
+  "version": "1.0.20261128.3",
   "appid": "wxec68a89f6c182edf",
   "typecheck": "PASS",
   "native_compile": "PASS",
   "page_count": 8,
   "api_origin": "https://andrewdental.cn",
   "upload": "PASS",
-  "package_bytes": 130476,
+  "package_bytes": 144836,
   "experience_selected": true,
   "platform_icon_updated": true,
   "icon_primary": "#17778b",
   "icon_asset": "docs/brand/andrew-dental-icon.png",
   "review_submitted": false,
   "official_release_published": false,
-  "qr_platform_expiry_text": "该二维码12月5日前有效"
+  "qr_platform_expiry_text": "该二维码12月5日前有效",
+  "affected_phone_user_confirmed_home_login_booking": true,
+  "previous_phone_confirmed_version": "1.0.20261128.1",
+  "native_notice_interactions": "PASS: unauthenticated redirects to login; real wx.login returns to booking and only then opens notice; acknowledge closes notice",
+  "current_version_phone_confirmation": true,
+  "booking_entry_order": "wechat_login_then_booking_notice",
+  "unit_tests": {
+    "passed": 38,
+    "failed": 0
+  },
+  "native_verified_version": "1.0.20261128.3",
+  "native_booking_login_order": true,
+  "phone_confirmed_booking_entry_order": "先登录，登录后显示须知",
+  "phone_confirmed_version": "1.0.20261128.3",
+  "phone_confirmation_at": "2026-11-28T14:15:58.333Z"
 }

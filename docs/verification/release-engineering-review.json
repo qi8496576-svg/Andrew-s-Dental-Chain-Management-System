@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-26",
+  "date": "2026-11-28",
   "engineering_review": "COMPLETE",
   "production_release": "NOT_AUTHORIZED_OR_EXECUTED",
   "candidate_release": "adc-billing-fix-20261125-1795660119820",
@@ -16,14 +16,13 @@
   "patient_tests": 32,
   "contract_tests": 12,
   "quarter_acceptance": "PASS: controlled fictional complete-quarter drill; not real operations",
-  "documentation_pdf": "export once after final Word stabilizes",
+  "documentation_pdf": "Final 62-page Word/PDF exported and synchronized",
   "remaining_production_conditions": [
     "负责人对具体候选的正式发布批准",
-    "小程序ICP备案及平台发布条件由负责人自行办理",
     "正式持续运行前确认持续在线的服务器外备份接收位置，当前Windows任务需要开机联网并登录"
   ],
   "limitations": [
     "演示支付，不扣真实款；真实商户支付未接入",
-    "本轮微信工具未连接；已有真实微信联调与当前自动化范围分别保留，不伪称新增真机实验"
+    "2026-11-28体验版首页、登录、预约入口真机正常；既有费用联调证据不描述为新增真机支付退款实验"
   ]
 }
